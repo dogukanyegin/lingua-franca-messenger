@@ -15,7 +15,7 @@ An MSN Messenger protocol emulator server that supports multiple MSNP versions (
 - ✅ Contact list management (add/remove/block)
 - ✅ Persistent user data
 
-## Tested Clients
+## Historical Tested Clients (before TLS hardening)
 
 | Client | Version | Status |
 |--------|---------|--------|
@@ -25,7 +25,7 @@ An MSN Messenger protocol emulator server that supports multiple MSNP versions (
 ## Requirements
 
 - Docker & Docker Compose
-- Windows XP (or later) with MSN Messenger installed
+- A client or local compatibility gateway supporting TLS 1.3 (original Windows XP MSN clients cannot connect directly to this hardened HTTPS endpoint)
 - Local network (LAN recommended)
 
 ## Setup
@@ -60,7 +60,7 @@ Keep \`ca/ca-key.pem\` private. Clients trust this CA as a root authority, so an
 ### 3. Start the server
 
 \`\`\`bash
-docker build -f Dockerfile.base -t lfm-base:latest .   # first time only (OpenSSL 1.0.2 + stunnel)
+docker build -f Dockerfile.base -t lfm-base:latest .   # first time only (distribution-maintained OpenSSL + stunnel)
 docker compose up -d --build
 \`\`\`
 
@@ -112,7 +112,7 @@ Launch MSN Messenger and sign in with the credentials you created in step 4.
         |
         | HTTPS :443 (Passport Auth via stunnel)
         |
-[stunnel + OpenSSL 1.0.2] ──→ handles SSLv2/SSLv3
+[stunnel + OpenSSL] ──→ TLS 1.3 only
         |
 [Passport Server] ──→ emulates Microsoft Passport authentication
         |
@@ -120,6 +120,10 @@ Launch MSN Messenger and sign in with the credentials you created in step 4.
         |
 [Switchboard Server] ──→ routes messages between users
 \`\`\`
+
+## Cryptographic migration status
+
+This branch disables legacy SSL and requires TLS 1.3 with AES-256-GCM or ChaCha20-Poly1305. It is not yet post-quantum secure: the distribution TLS stack and peer support must be validated for hybrid ML-KEM, and the RSA certificate chain requires a compatible ML-DSA PKI migration. Existing certificates are not automatically rotated. Legacy MSNP TCP traffic is not protected by the HTTPS tunnel; do not assume end-to-end encryption. Original MSN clients require a separately assessed compatibility solution. Rebuild the base image before deployment.
 
 ## Development
 
