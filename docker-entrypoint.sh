@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
 
-/opt/stunnel/bin/stunnel /app/stunnel.conf &
+/usr/bin/stunnel4 /app/stunnel.conf &
 
 exec /app/lfm
