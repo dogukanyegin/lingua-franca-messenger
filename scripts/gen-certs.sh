@@ -52,7 +52,7 @@ openssl req -new -newkey rsa:2048 -sha256 -nodes \
 	-config "$tmp/server.cnf" \
 	-keyout certs/key.pem -out "$tmp/server.csr"
 
-openssl x509 -req -in "$tmp/server.csr" -sha256 -days 3650 \
+openssl x509 -req -in "$tmp/server.csr" -sha256 -days 90 \
 	-CA ca/ca-cert.pem -CAkey ca/ca-key.pem -CAcreateserial -CAserial "$tmp/ca.srl" \
 	-extfile "$tmp/server.cnf" -extensions v3_server \
 	-out "$tmp/server-cert.pem"
